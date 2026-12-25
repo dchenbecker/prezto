@@ -161,7 +161,7 @@ Options:
   --pip         Update only pip tools
   --rustup      Update only rustup (toolchains + components)
   --cargo       Update only cargo-installed binaries (cargo install-update)
-  --brew        Update only Homebrew/Linuxbrew packages (brew upgrade);
+  --brew        Update only Homebrew/Linuxbrew packages (brew upgrade --yes);
                 skipped if brew isn't installed
   --manifest    Only write the installed-tools manifest (see
                 TOOL_MANIFEST_DIR); it also runs last in a default run
@@ -252,7 +252,7 @@ if (( LIST_ONLY )); then
   print "pip packages:                  ${PIP_PACKAGES[*]:-none}"
   print "rustup:                        toolchain update (rustup update)"
   print "cargo:                         all installed binaries (cargo install-update -a)"
-  print "brew:                          brew upgrade (if brew is installed)"
+  print "brew:                          brew upgrade --yes (if brew is installed)"
   print "manifest directory:            $TOOL_MANIFEST_DIR"
   print "temp directory:                ${UPDATE_TOOLS_TMPDIR:-default (\$TMPDIR or /tmp)}"
   exit 0
@@ -834,7 +834,7 @@ update_cargo() {
 update_brew() {
   command -v brew >/dev/null 2>&1 || { skip "brew not installed"; return 0 }
 
-  local cmd="brew upgrade"
+  local cmd="brew upgrade --yes"
   if (( DRY_RUN )); then
     log "[dry-run] $cmd"
     return 0
@@ -846,7 +846,7 @@ update_brew() {
   local before after rc line name new changed=0
   local -A old_versions
   before=$(brew list --versions 2>/dev/null)
-  brew upgrade
+  brew upgrade --yes
   rc=$?
   after=$(brew list --versions 2>/dev/null)
 

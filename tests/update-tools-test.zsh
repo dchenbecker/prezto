@@ -112,4 +112,17 @@ check_node "differing package version is replaced" 1.0 1 $switch$'\n'$copy $'pkg
 check_node "current node's packages count as present" 2.0 1 "" $'pkg\t2.0'
 check_node "dry run changes nothing" 1.0 1 "" "" --dry-run
 
+# brew must upgrade without its interactive confirmation prompt, which
+# would hang an unattended run.
+printf '#!/bin/sh\nexit 0\n' > $stub_dir/brew
+chmod +x $stub_dir/brew
+brew_out=$(PATH=$stub_dir:$PATH UPDATE_TOOLS_TMPDIR= \
+    zsh -f $script --brew --dry-run 2>&1)
+if [[ $brew_out == *"brew upgrade --yes"* ]]; then
+  print "ok   brew upgrade skips the confirmation prompt"
+else
+  print "FAIL brew upgrade skips the confirmation prompt\n$brew_out"
+  failed=1
+fi
+
 exit $failed
